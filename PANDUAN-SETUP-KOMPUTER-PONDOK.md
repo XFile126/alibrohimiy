@@ -1,50 +1,45 @@
-# Panduan Setup Aplikasi di Komputer Pondok (Laragon)
+# Panduan Setup Aplikasi di Komputer Pondok (XAMPP)
 
-Panduan ini disusun khusus untuk menjalankan aplikasi di komputer pondok menggunakan **Laragon** (PHP + MySQL bawaan Laragon, tanpa Docker). Perangkat lain di jaringan lokal mengakses aplikasi melalui port `3000`; mereka tidak perlu mengakses database.
+Panduan ini menjelaskan cara menjalankan aplikasi di komputer pondok menggunakan **XAMPP** (PHP dan MySQL/MariaDB), tanpa Docker. Server PHP aplikasi berjalan di port `3000`; perangkat lain di jaringan lokal mengakses port tersebut dan tidak perlu mengakses database.
 
-## 1. Persiapan Laragon
+## 1. Persiapan XAMPP
 
-1. Pasang dan buka **Laragon** (pastikan menggunakan versi PHP **8.1 atau lebih baru**).
-2. Aktifkan ekstensi PHP yang dibutuhkan melalui menu Laragon:
-   **Klik kanan tray/jendela Laragon → PHP → Extensions**, lalu pastikan ekstensi berikut tercentang:
+1. Pasang **XAMPP untuk Windows** dengan PHP **8.1 atau lebih baru** serta MySQL 8.0+ atau MariaDB 10.4+. Contoh lokasi instalasi adalah `C:\xampp`.
+2. Buka **XAMPP Control Panel** dan klik **Start** pada baris **MySQL**. Apache tidak diperlukan untuk langkah-langkah ini karena aplikasi berjalan melalui server PHP pada port `3000`.
+3. Pastikan ekstensi PHP berikut aktif di `C:\xampp\php\php.ini` (barisnya tidak diawali `;`):
    - `pdo_mysql`
    - `mbstring`
    - `zip`
    - `curl`
-   - `intl` *(disarankan untuk konversi tanggal Hijriah saat import Excel)*
-3. Klik **Start All** di Laragon untuk menyalakan MySQL.
+   - `intl` *(disarankan untuk konversi tanggal Hijriah saat impor Excel)*
 
-## 2. Buat database di MySQL Laragon
+Untuk impor Excel hingga 20 MB, atur juga `upload_max_filesize=25M`, `post_max_size=26M`, `max_execution_time=180`, `max_input_time=180`, dan `memory_limit=256M` di `php.ini` XAMPP.
 
-Pada langkah ini terminal **tidak harus** diarahkan ke folder proyek; yang penting **MySQL di Laragon sudah menyala** (sudah klik **Start All**). Pilih salah satu cara berikut:
+## 2. Buat database di MySQL/MariaDB XAMPP
 
-- **Cara A — Lewat tombol Database di Laragon (Paling mudah, tanpa perintah terminal):**
-  1. Di jendela Laragon, klik tombol **Database** (biasanya membuka **HeidiSQL** atau **phpMyAdmin**).
-  2. Klik **Open** (dengan user `root`, password kosong).
-  3. Klik kanan area daftar database di sebelah kiri → **Create new** → **Database** (atau menu **Databases** di phpMyAdmin).
-  4. Isi nama database: `alibrohimiy`, pilih collation `utf8mb4_unicode_ci`, lalu klik **OK / Create**.
+Pastikan MySQL di XAMPP Control Panel berstatus **Running**. Pilih salah satu cara berikut:
 
-- **Cara B — Lewat tombol Terminal di Laragon:**
-  1. Klik tombol **Terminal** di jendela Laragon (jangan PowerShell biasa jika `mysql` belum terdaftar di PATH Windows).
-  2. Jalankan perintah berikut:
+- **Cara A — phpMyAdmin:** buka <http://localhost/phpmyadmin>, masuk sebagai `root` (XAMPP biasanya memakai kata sandi kosong secara bawaan), pilih **Databases**, buat database `alibrohimiy`, dan pilih collation `utf8mb4_unicode_ci`.
 
-     ```bat
-     mysql -u root -e "CREATE DATABASE IF NOT EXISTS alibrohimiy CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-     ```
+- **Cara B — Command Prompt:** jalankan perintah ini (sesuaikan jalur jika XAMPP tidak dipasang di `C:\xampp`):
 
-  *(Jika MySQL Laragon Anda memakai password untuk user `root`, tambahkan `-p` setelah `root`.)*
+  ```bat
+  C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE IF NOT EXISTS alibrohimiy CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+  ```
+
+  Jika akun `root` memakai kata sandi, tambahkan `-p` setelah `root`; perintah akan memintanya.
 
 ## 3. Arahkan terminal ke folder `backend` dan atur `.env`
 
-Mulai langkah ini sampai selesai, terminal **harus berada di dalam folder `backend`** (`D:\akode\alibrohimiy-php\backend`).
+Mulai langkah ini sampai selesai, terminal harus berada di dalam folder `backend`. Contoh berikut memakai lokasi proyek `D:\akode\alibrohimiy\backend`; sesuaikan jika proyek berada di lokasi lain.
 
-Di **Terminal Laragon (Cmder/CMD)**, gunakan `/d` agar langsung pindah dari drive `C:` ke `D:`:
+Di Command Prompt, gunakan `/d` agar dapat berpindah drive sekaligus:
 
 ```bat
-cd /d D:\akode\alibrohimiy-php\backend
+cd /d D:\akode\alibrohimiy\backend
 ```
 
-*(Jika memakai PowerShell, cukup `cd D:\akode\alibrohimiy-php\backend`.)*
+*(Di PowerShell, gunakan `Set-Location D:\akode\alibrohimiy\backend`.)*
 
 Salin file contoh menjadi `.env`:
 
@@ -54,7 +49,7 @@ copy .env.example .env
 
 *(Di PowerShell gunakan `Copy-Item .env.example .env`.)*
 
-Buka [`backend/.env`](./backend/.env) dan sesuaikan nilainya (pengaturan bawaan Laragon memakai user `root` tanpa kata sandi):
+Buka `.env` di folder `backend` dan sesuaikan nilainya (XAMPP biasanya memakai user `root` tanpa kata sandi; jika Anda mengatur kata sandi, isi `DB_PASSWORD`):
 
 ```env
 APP_ENV=development
@@ -73,10 +68,10 @@ Ganti `IP-KOMPUTER-PONDOK` dengan IPv4 komputer pondok di jaringan lokal (cek di
 
 ## 4. Buat tabel database (Migrasi)
 
-Di Terminal Laragon yang berada di folder `backend`, jalankan:
+Di Command Prompt atau PowerShell yang berada di folder `backend`, jalankan (sesuaikan jalur `C:\xampp` jika perlu):
 
-```powershell
-php bin/migrate.php
+```bat
+C:\xampp\php\php.exe bin/migrate.php
 ```
 
 Jika berhasil, akan muncul keterangan `Applied migration 001_initial_schema.sql` dan `Applied migration 002_seed_standard_classes.sql`.
@@ -85,13 +80,13 @@ Jika berhasil, akan muncul keterangan `Applied migration 001_initial_schema.sql`
 
 Pilih email dan kata sandi unik sepanjang **16–72 byte UTF-8**.
 
-Jika memakai **Terminal bawaan Laragon (Cmder / Command Prompt)**:
+Di **Command Prompt**:
 
 ```bat
 set BOOTSTRAP_ADMIN_EMAIL=admin@pondok.local
 set BOOTSTRAP_ADMIN_PASSWORD=GANTI_DENGAN_KATA_SANDI_KUAT_MINIMAL_16_KARAKTER
 set BOOTSTRAP_ADMIN_NAME=Admin Pondok
-php bin/bootstrap-admin.php
+C:\xampp\php\php.exe bin/bootstrap-admin.php
 set BOOTSTRAP_ADMIN_EMAIL=
 set BOOTSTRAP_ADMIN_PASSWORD=
 set BOOTSTRAP_ADMIN_NAME=
@@ -103,7 +98,7 @@ Jika memakai **PowerShell**:
 $env:BOOTSTRAP_ADMIN_EMAIL = "admin@pondok.local"
 $env:BOOTSTRAP_ADMIN_PASSWORD = "GANTI_DENGAN_KATA_SANDI_KUAT_MINIMAL_16_KARAKTER"
 $env:BOOTSTRAP_ADMIN_NAME = "Admin Pondok"
-php bin/bootstrap-admin.php
+C:\xampp\php\php.exe bin/bootstrap-admin.php
 Remove-Item Env:BOOTSTRAP_ADMIN_EMAIL
 Remove-Item Env:BOOTSTRAP_ADMIN_PASSWORD
 Remove-Item Env:BOOTSTRAP_ADMIN_NAME
@@ -113,41 +108,37 @@ Perintah bootstrap hanya membuat super admin jika belum ada. Tidak ada akun atau
 
 ## 6. Jalankan aplikasi
 
-Di folder `backend` pada Terminal Laragon, jalankan:
+Di folder `backend`, jalankan server menggunakan PHP XAMPP (sesuaikan jalur instalasi bila perlu):
 
-```powershell
-php -S 0.0.0.0:3000 router.php
+```bat
+C:\xampp\php\php.exe -S 0.0.0.0:3000 router.php
 ```
 
 Biarkan jendela terminal tersebut tetap terbuka selama aplikasi digunakan. Di komputer pondok, buka <http://localhost:3000> dan masuk menggunakan akun super admin yang dibuat tadi. Endpoint pemeriksaan server tersedia di <http://localhost:3000/health>.
 
-> **Opsional (lewat Apache/Nginx Laragon):** Jika ingin memakai Virtual Host Apache bawaan Laragon (tanpa menjalankan `php -S`), arahkan `DocumentRoot` Virtual Host ke `D:\akode\alibrohimiy-php\backend\public` dan cantumkan domain/IP Virtual Host tersebut di `APP_ORIGIN` dalam `backend/.env`.
+> **Opsional (Apache XAMPP):** Jika ingin menggunakan Apache, atur Virtual Host agar `DocumentRoot` mengarah ke folder `backend/public` dan cantumkan domain/IP Virtual Host di `APP_ORIGIN`. Panduan utama tetap menggunakan server PHP pada port `3000`.
 
-## 7. Autorun PHP melalui Procfile Laragon
+## 7. Jalankan aplikasi otomatis saat masuk Windows (opsional)
 
-Agar server PHP dijalankan oleh Laragon saat autorun, tambahkan konfigurasi berikut pada **Procfile** Laragon (melalui pengaturan Procfile di menu Laragon):
+Proyek menyediakan `start-alibrohimiy.bat` untuk menjalankan server PHP melalui `C:\xampp\php\php.exe`. Periksa dan sesuaikan jalur XAMPP serta folder proyek di dalam file tersebut jika berbeda pada komputer pondok.
 
-```text
-Alibrohimiy PHP: autorun php -S 0.0.0.0:3000 router.php PWD=D:\akode\alibrohimiy-php\backend
-```
+1. Pastikan MySQL XAMPP berjalan otomatis. Di XAMPP Control Panel, centang **Svc** pada baris MySQL untuk memasangnya sebagai Windows Service; atau buka Control Panel lalu klik **Start** pada baris MySQL.
+2. Tekan `Win+R`, ketik `shell:startup`, lalu tekan Enter.
+3. Buat shortcut menuju `start-alibrohimiy.bat` di folder Startup tersebut.
+4. Pastikan MySQL berjalan sebelum server PHP menerima koneksi.
 
-Simpan perubahan, lalu aktifkan/refresh autorun Procfile di Laragon. Baris `PWD` mengarahkan proses ke folder `backend`, sehingga `router.php` ditemukan. Server dapat diakses di <http://localhost:3000>; endpoint pemeriksaan tersedia di <http://localhost:3000/health>.
+### Catatan menjalankan aplikasi otomatis
 
-### Jalankan Laragon otomatis saat masuk Windows
-
-Procfile menjalankan PHP setelah Laragon dibuka. Untuk membuka Laragon otomatis:
-
-1. Periksa **Task Manager > Startup apps**. Jika Laragon ada, aktifkan statusnya.
-2. Jika Laragon tidak ada di daftar, tekan `Win+R`, ketik `shell:startup`, lalu Enter.
-3. Buat shortcut baru di folder Startup tersebut yang menunjuk ke `laragon.exe` (biasanya berada di `C:\laragon\laragon.exe`; sesuaikan dengan lokasi instalasi). Jangan masukkan perintah PHP ke shortcut ini.
-4. Pastikan Laragon menjalankan layanan yang diperlukan saat mulai (MySQL, melalui opsi **Start All automatically** bila tersedia). Setelah Laragon terbuka, autorun Procfile akan menjalankan **Alibrohimiy PHP**.
+Jika port `3000` sudah dipakai, hentikan server lama dengan `Ctrl+C` sebelum menjalankan file `.bat`. Biarkan jendela server tetap aktif dan pastikan komputer tidak tidur agar aplikasi dapat diakses perangkat lain.
 
 
-Jika port `3000` sudah dipakai, hentikan proses server yang lama sebelum autorun. Untuk menghentikan server, gunakan kontrol proses Laragon atau hentikan proses `Alibrohimiy PHP` dari Laragon. Komputer harus tetap menyala dan tidak tidur agar aplikasi dapat diakses perangkat lain.
+
+
+
 ## 8. Akses dari komputer atau HP lain
 
 1. Hubungkan perangkat ke Wi-Fi/LAN yang sama dengan komputer pondok.
-2. Di komputer pondok, jalankan `ipconfig` di Terminal Laragon / PowerShell.
+2. Di komputer pondok, jalankan `ipconfig` di Command Prompt atau PowerShell.
 3. Cari **IPv4 Address** pada adaptor jaringan yang aktif (Wi-Fi atau Ethernet).
 4. Pastikan IP tersebut dicantumkan di `APP_ORIGIN` dalam [`backend/.env`](./backend/.env), misalnya:
 
@@ -158,16 +149,16 @@ Jika port `3000` sudah dipakai, hentikan proses server yang lama sebelum autorun
 5. Dari HP atau komputer lain, buka alamat yang sama dengan IP tersebut, misalnya <http://192.168.1.12:3000>.
 6. Jika tidak terbuka, izinkan koneksi masuk **TCP port 3000** pada Windows Firewall untuk jaringan privat. Jangan membuka port MySQL `3306` ke jaringan.
 
-Jika `backend/.env` diubah, hentikan server dengan `Ctrl+C`, lalu jalankan kembali `php -S 0.0.0.0:3000 router.php`. Jika alamat IP komputer berubah, perbarui `APP_ORIGIN` dan alamat yang dibuka di perangkat lain.
+Jika `backend/.env` diubah, hentikan server dengan `Ctrl+C`, lalu dari folder `backend` jalankan kembali `C:\xampp\php\php.exe -S 0.0.0.0:3000 router.php`. Jika alamat IP komputer berubah, perbarui `APP_ORIGIN` dan alamat yang dibuka di perangkat lain.
 
 ## Catatan penggunaan & backup
 
-- Komputer pondok harus tetap menyala, **MySQL di Laragon** harus dalam keadaan berjalan (**Start All**), dan proses `php -S 0.0.0.0:3000 router.php` harus tetap aktif.
+- Komputer pondok harus tetap menyala, **MySQL di XAMPP** harus berstatus **Running**, dan server PHP pada port `3000` harus tetap aktif.
 - Perangkat lain hanya mengakses aplikasi melalui port `3000`; database tetap aman di komputer pondok.
-- Lakukan backup database berkala melalui Terminal Laragon menggunakan `mysqldump`:
+- Lakukan backup database berkala melalui Command Prompt atau PowerShell (tambahkan `-p` jika akun MySQL memakai kata sandi):
 
-  ```powershell
-  mysqldump -u root alibrohimiy > backup-alibrohimiy.sql
+  ```bat
+  C:\xampp\mysql\bin\mysqldump.exe -u root alibrohimiy > backup-alibrohimiy.sql
   ```
 
   Salin juga folder `backend/storage/uploads`, karena foto santri, latar kartu, dan kop surat disimpan di sana.

@@ -1,40 +1,31 @@
 # alibrohimiy
 untuk aplikasi manajemen pondok pesantren al-ibrohimiy, mulai dari sekretariat, pendidikan, keuangan, alumni, dan lain-lain
 
-## setup
+## Setup (XAMPP)
 
-1. download LARAGON, start all
-2. buat Database di MySQL Laragon
-3. salin .env.example , kemudian ubah nama menjadi .env
-4. atur alamat ip komputer di file .env (cek alamat ip komputer menggunakan ipconfig di cmd)
-5. migrasi database. caranya, buka terminal laragon yang sudah ada di folder backend, jalankan perintah
-```bat
-php bin/migrate.php
-```
-6. buat akun super admin pertama (lihat di PANDUAN-SETUP-KOMPUTER-PONDOK.md)
+1. Instal XAMPP untuk Windows dengan PHP 8.1 atau lebih baru, lalu buka XAMPP Control Panel dan klik **Start** pada MySQL. Untuk panduan ini, Apache tidak perlu dijalankan.
+2. Buat database `alibrohimiy` dengan collation `utf8mb4_unicode_ci` melalui <http://localhost/phpmyadmin> atau Command Prompt dengan perintah `C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE IF NOT EXISTS alibrohimiy CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"`. Sesuaikan jalur jika XAMPP dipasang di lokasi lain.
+3. Dari folder `backend`, salin `.env.example` menjadi `.env` dengan `copy .env.example .env`.
+4. Atur `APP_ORIGIN` di `.env` sesuai alamat IP komputer server (cek dengan `ipconfig` di Command Prompt). Sesuaikan `DB_PASSWORD` jika akun MySQL Anda memakai kata sandi.
+5. Dari Command Prompt atau PowerShell di folder `backend`, jalankan migrasi dengan `C:\xampp\php\php.exe bin/migrate.php` (sesuaikan jalur jika perlu).
+6. Buat akun super admin pertama (lihat [panduan setup komputer pondok](PANDUAN-SETUP-KOMPUTER-PONDOK.md)).
 
-## jalankan aplikasi
+## Jalankan aplikasi
 
-1. jalankan php dulu. caranya, buka terminal laragon yang sudah ada di folder backend, jalankan perintah
-```bat
-php -S 0.0.0.0:3000 router.php
-```
-2. buka localhost:3000 di browser
-3. jika menggunakan beberapa komputer, buka alamat ip_computer_server:3000 menggunakan browser di komputer lain , contoh 192.168.1.1:3000 . Jika alamat ip_computer_server berubah, harap untuk mengubahnya juga di file .env
+1. Pastikan MySQL XAMPP berjalan. Dari folder `backend`, jalankan server PHP dengan `C:\xampp\php\php.exe -S 0.0.0.0:3000 router.php`.
+2. Buka <http://localhost:3000> di browser.
+3. Untuk perangkat lain pada jaringan yang sama, buka `http://IP-KOMPUTER-SERVER:3000` (contoh: <http://192.168.1.1:3000>). Jika IP berubah, perbarui `APP_ORIGIN` di `backend/.env` dan gunakan alamat IP baru.
 
-## autostart Laragon & PHP
+## Autostart XAMPP & PHP (opsional)
 
-1. autorun PHP. caranya, buka Laragon > Menu > Laragon > Procfile > Procfile. Tambahkan
-```bat
-Alibrohimiy PHP: autorun php -S 0.0.0.0:3000 router.php PWD=D:\alibrohimiy\backend
-```
-di baris paling bawah (jika aplikasi tersimpan di D:\) sesuaikan dengan direktori aplikasi
+Proyek menyediakan `start-alibrohimiy.bat` untuk menjalankan server PHP. Periksa dan sesuaikan jalur XAMPP dan proyek di dalam file tersebut bila perlu. Buat shortcut file `.bat` itu di folder Startup Windows (tekan `Win+R`, lalu ketik `shell:startup`). Pastikan layanan MySQL XAMPP berjalan otomatis atau dimulai sebelum server PHP.
 
-2. autorun Laragon. caranya, buka Laragon > Menu > Preference . Pada tab general, ceklis run laragon when windows starts, run minimized, start all automatically
 
-3. pastikan Laragon di startup app di task manager aktif
 
-penjelasan lebih detail, baca PANDUAN-SETUP-KOMPUTER-PONDOK.md
+
+
+
+Untuk penjelasan lengkap, termasuk ekstensi PHP, pengaturan impor Excel, akses jaringan, dan backup, baca [PANDUAN-SETUP-KOMPUTER-PONDOK.md](PANDUAN-SETUP-KOMPUTER-PONDOK.md).
 
 ## Versi
 
