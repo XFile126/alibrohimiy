@@ -120,7 +120,13 @@ Biarkan jendela terminal tersebut tetap terbuka selama aplikasi digunakan. Di ko
 
 ## 7. Jalankan aplikasi otomatis saat masuk Windows (opsional)
 
-Proyek menyediakan `start-alibrohimiy.bat` untuk menjalankan server PHP melalui `C:\xampp\php\php.exe`. Periksa dan sesuaikan jalur XAMPP serta folder proyek di dalam file tersebut jika berbeda pada komputer pondok.
+Proyek menyediakan `start-alibrohimiy.bat` untuk menjalankan server PHP melalui `C:\xampp\php\php.exe`. Periksa dan sesuaikan jalur XAMPP serta folder proyek di dalam file tersebut jika berbeda pada komputer pondok:
+
+```bat
+@echo off
+cd /d D:\alibrohimiy\backend
+C:\xampp\php\php.exe -S 0.0.0.0:3000 router.php
+```
 
 1. Pastikan MySQL XAMPP berjalan otomatis. Di XAMPP Control Panel, centang **Svc** pada baris MySQL untuk memasangnya sebagai Windows Service; atau buka Control Panel lalu klik **Start** pada baris MySQL.
 2. Tekan `Win+R`, ketik `shell:startup`, lalu tekan Enter.
