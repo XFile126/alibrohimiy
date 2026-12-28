@@ -1747,6 +1747,15 @@ body.auth-view .page-wrap {
 .card-preview { flex: 0 1 auto; max-width: 100%; overflow: auto; }
 .card-preview .id-card { box-shadow: 0 0 0 1px var(--line); }
 .card-settings { flex: 1 1 340px; display: grid; gap: 12px; align-content: start; }
+.card-elements { position: relative; }
+.card-elements-menu { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; display: grid; gap: 10px; width: min(440px, calc(100vw - 48px)); max-height: min(70vh, 560px); overflow: auto; padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; box-shadow: 0 8px 24px rgba(24, 31, 54, 0.16); }
+.card-elements-menu[hidden] { display: none; }
+.card-element-setting { display: grid; gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 5px; }
+.card-element-heading { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.card-element-heading input { margin: 0; }
+.card-element-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 10px; }
+.card-element-controls .card-number input:not([type="color"]) { width: 100px; }
+.card-element-controls .card-check { min-width: 0; padding: 0 0 8px; }
 .card-field-row { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
 .card-field-row > input { flex: 1 1 160px; margin-bottom: 8px; }
 .card-number { display: grid; gap: 2px; font-size: 12px; }

@@ -12,7 +12,7 @@ untuk aplikasi manajemen pondok pesantren al-ibrohimiy, mulai dari sekretariat, 
 ## Jalankan aplikasi
 
 1. Pastikan MySQL XAMPP berjalan (start).
-2. Dari folder `backend`, jalankan server PHP dengan `C:\xampp\php\php.exe -S 0.0.0.0:3000 router.php` atau dengan mengklik file `start-alibrohimiy.bat` (pastikan jalur XAMPP dan folder `alibrohimiy` sesuai di dalam file tersebut)
+2. Jalankan `start-alibrohimiy.bat` dari folder proyek. File ini mengatur folder dan lokasi `router.php` menggunakan lokasi file itu sendiri, jadi proyek tetap bisa berjalan meskipun dipindahkan. Jika ingin menjalankan server manual, dari folder proyek gunakan `C:\xampp\php\php.exe -S 0.0.0.0:3000 -t . backend\router.php`.
 3. Buka <http://localhost:3000> di browser.
 4. Untuk perangkat lain pada jaringan yang sama, buka `http://IP-KOMPUTER-SERVER:3000` (contoh: <http://192.168.1.1:3000>). Jika IP berubah, perbarui `APP_ORIGIN` di `backend/.env` dan gunakan alamat IP baru.
 

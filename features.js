@@ -784,13 +784,13 @@ function renderCardsTab() {
   const layout = cardDraft.layout;
   const number = (path, label, value, min, max, step = 0.5) =>
     `<label class="card-number"><span>${label}</span><input type="number" data-card-input="${path}" value="${Number(value)}" min="${min}" max="${max}" step="${step}"></label>`;
-  const fieldRows = Object.entries(CARD_FIELDS).map(([key, label]) => {
+  const elementOptions = Object.entries(CARD_FIELDS).map(([key, label]) => {
     const field = layout[key];
     const size = key === 'photo'
       ? number('photo.widthMm', 'Lebar (mm)', field.widthMm, 8, 80) + number('photo.heightMm', 'Tinggi (mm)', field.heightMm, 8, 80)
       : key === 'qr' ? number('qr.sizeMm', 'Ukuran (mm)', field.sizeMm, 8, 60)
-        : `${number(`${key}.fontPt`, 'Huruf (pt)', field.fontPt, 4, 40)}<label class="card-number"><span>Warna</span><input type="color" data-card-input="${key}.color" value="${escapeHtml(field.color)}"></label><label class="card-check"><input type="checkbox" data-card-input="${key}.bold" ${field.bold ? 'checked' : ''}> Tebal</label>${'label' in field ? `<label class="card-number"><span>Label</span><input type="text" maxlength="20" data-card-input="${key}.label" value="${escapeHtml(field.label)}"></label>` : ''}${'widthPct' in field ? number(`${key}.widthPct`, 'Lebar teks (%)', field.widthPct, 10, 100, 1) : ''}`;
-    return `<div class="card-field-row"><label class="card-check"><input type="checkbox" data-card-input="${key}.visible" ${field.visible ? 'checked' : ''}> <b>${label}</b></label>${size}</div>`;
+      : `${number(`${key}.fontPt`, 'Ukuran huruf (pt)', field.fontPt, 4, 40)}<label class="card-number"><span>Warna teks</span><input type="color" data-card-input="${key}.color" value="${escapeHtml(field.color)}"></label><label class="card-check"><input type="checkbox" data-card-input="${key}.bold" ${field.bold ? 'checked' : ''}> Tebal teks</label>${'label' in field ? `<label class="card-number"><span>Label</span><input type="text" maxlength="20" data-card-input="${key}.label" value="${escapeHtml(field.label)}"></label>` : ''}${'widthPct' in field ? number(`${key}.widthPct`, 'Lebar teks (%)', field.widthPct, 10, 100, 1) : ''}`;
+    return `<div class="card-element-option card-element-setting"><label class="card-element-heading"><input type="checkbox" data-card-visible="${key}" ${field.visible ? 'checked' : ''}> <b>${label}</b></label><div class="card-element-controls">${size}</div></div>`;
   }).join('');
   const options = values => values.map(value => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join('');
   const santri = students.filter(student => student.status === 'santri');
@@ -803,8 +803,13 @@ function renderCardsTab() {
         <div class="card-settings">
           <label class="field"><span>Template</span><select data-card-template><option value="" ${cardDraft.id ? '' : 'selected'}>+ Template baru</option>${cardTemplates.map(item => `<option value="${escapeHtml(item.id)}" ${item.id === cardDraft.id ? 'selected' : ''}>${escapeHtml(item.name)}</option>`).join('')}</select></label>
           <label class="field"><span>Nama template <b>*</b></span><input data-card-name maxlength="120" value="${escapeHtml(cardDraft.name)}" placeholder="Contoh: Kartu santri 2026"></label>
-          <div class="card-field-row">${number('widthMm', 'Lebar kartu (mm)', layout.widthMm, 30, 200, 0.1)}${number('heightMm', 'Tinggi kartu (mm)', layout.heightMm, 30, 200, 0.1)}</div>
-          ${fieldRows}
+          <div class="card-elements">
+            <button id="elemen-kartu-btn" class="button button-primary button-small" type="button" data-card-elements-toggle aria-controls="dropdown-elemen-kartu" aria-expanded="false">Elemen Kartu</button>
+            <div id="dropdown-elemen-kartu" class="card-elements-menu" role="group" aria-label="Pengaturan elemen kartu" hidden>
+              <div class="card-element-setting"><b>Ukuran kartu</b><div class="card-element-controls">${number('widthMm', 'Lebar kartu (mm)', layout.widthMm, 30, 200, 0.1)}${number('heightMm', 'Tinggi kartu (mm)', layout.heightMm, 30, 200, 0.1)}</div></div>
+              ${elementOptions}
+            </div>
+          </div>
           <div class="inline-actions">
             <button class="button button-primary button-small" type="button" data-card-save>Simpan template</button><span class="saved-note" id="card-saved" role="status"></span>
             ${cardDraft.id ? `<label class="button button-quiet button-small">Unggah gambar latar<input type="file" accept="image/jpeg,image/png" data-card-background hidden></label>
@@ -851,6 +856,7 @@ function setCardInput(input) {
   const key = path.pop();
   const target = path.reduce((value, part) => value[part], cardDraft.layout);
   if (input.type === 'checkbox') target[key] = input.checked;
+  else if (input.type === 'select-one') target[key] = input.value === 'true';
   else if (input.type === 'color' || input.type === 'text') target[key] = input.value;
   else if (input.value !== '' && input.validity.valid) target[key] = Number(input.value);
   else return;
@@ -1107,6 +1113,12 @@ const FEATURE_CLICKS = {
   },
   'data-documents-retry': () => { documentsError = ''; render(); },
   'data-documents-tab': element => { documentsTab = element.dataset.documentsTab; render(); },
+  'data-card-elements-toggle': element => {
+    const menu = document.getElementById(element.getAttribute('aria-controls'));
+    if (!menu) return;
+    menu.hidden = !menu.hidden;
+    element.setAttribute('aria-expanded', String(!menu.hidden));
+  },
   'data-card-save': async () => {
     cardDraft = await saveTemplate('/card-templates', cardDraft, { name: cardDraft.name, layout: cardDraft.layout });
     await loadDocuments();
@@ -1165,6 +1177,10 @@ const FEATURE_CHANGES = {
   'data-region-check': element => { koordaCheckedRegions[element.checked ? 'add' : 'delete'](element.dataset.regionCheck); },
   'data-member-check': element => { koordaCheckedMembers[element.checked ? 'add' : 'delete'](element.dataset.memberCheck); },
   'data-card-template': element => { cardDraft = structuredClone(cardTemplates.find(item => item.id === element.value) || newCardDraft()); render(); },
+  'data-card-visible': element => {
+    cardDraft.layout[element.dataset.cardVisible].visible = element.checked;
+    refreshCardPreview();
+  },
   'data-card-background': async element => {
     if (!element.files[0]) return;
     const result = await uploadImage(`/card-templates/${encodeURIComponent(cardDraft.id)}/image`, await shrinkImage(element.files[0], 2400, 2400));
