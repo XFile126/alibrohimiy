@@ -3,14 +3,10 @@
 Catatan teknis perubahan. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran [Semantic Versioning](https://semver.org/lang/id/).
 Selama versi masih `0.x`, aplikasi belum dirilis dan perubahan yang tidak kompatibel masih bisa terjadi.
 
-## [0.1.2] - 2026-12-26
+## [1.1.0]
 
 ### Ditambahkan
 - Isian alamat (dusun, desa, kecamatan, kabupaten) di kartu santri, dengan label dan lebar teks yang bisa diatur. Pada template yang sudah tersimpan, isian ini tersembunyi sampai dicentang.
-
-## [0.1.1] - 2026-12-26
-
-### Ditambahkan
 - Isian tetala, nama ayah, dan nama ibu di kartu santri, dengan label yang bisa diubah. Pada template yang sudah tersimpan, ketiganya tersembunyi sampai dicentang.
 - Tombol untuk menambah dan menghapus baris tanda tangan di template surat.
 - Pesan "Template tersimpan" setelah menyimpan template kartu atau surat.
@@ -18,7 +14,7 @@ Selama versi masih `0.x`, aplikasi belum dirilis dan perubahan yang tidak kompat
 ### Diperbaiki
 - Menyimpan template surat tidak lagi memunculkan baris tanda tangan baru.
 
-## [0.1.0] - belum dirilis
+## [1.0.0]
 
 ### Ditambahkan
 - Pembatalan per isian di log audit, dengan pilihan nilai bila isian sudah diubah lagi.
