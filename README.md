@@ -20,12 +20,12 @@ untuk aplikasi manajemen pondok pesantren al-ibrohimiy, mulai dari sekretariat, 
 
 Proyek menyediakan `start-alibrohimiy.bat` untuk menjalankan server PHP. Periksa dan sesuaikan jalur XAMPP dan proyek di dalam file tersebut bila perlu. Buat shortcut file `.bat` itu di folder Startup Windows (tekan `Win+R`, lalu ketik `shell:startup`). Pastikan layanan MySQL XAMPP berjalan otomatis atau dimulai sebelum server PHP.
 
+## Eksport Excel (Backup)
+
+Lakukan eksport data santri dan alumni secara berkala, kemudian upload ke Google drive secara manual agar data lebih aman
 
 
-
-
-
-Untuk penjelasan lengkap, termasuk ekstensi PHP, pengaturan impor Excel, akses jaringan, dan backup, baca [PANDUAN-SETUP-KOMPUTER-PONDOK.md](PANDUAN-SETUP-KOMPUTER-PONDOK.md).
+Untuk penjelasan lengkap, termasuk ekstensi PHP, akses jaringan, dan backup, baca [PANDUAN-SETUP-KOMPUTER-PONDOK.md](PANDUAN-SETUP-KOMPUTER-PONDOK.md).
 
 ## Versi
 
