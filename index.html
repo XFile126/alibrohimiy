@@ -89,6 +89,9 @@
         <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Buka atau tutup menu samping" aria-controls="app-sidebar" aria-expanded="false" title="Toggle Sidebar">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
+        <button id="fullscreen-toggle" class="sidebar-toggle fullscreen-toggle" type="button" aria-label="Masuk atau keluar mode layar penuh" title="Layar penuh" data-fullscreen-toggle>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </button>
         <div class="mobile-brand">
           <img class="brand-logo small" src="/pondok-logo.jpg" alt="">
           <strong>AL-IBROHIMIY</strong>
@@ -317,15 +320,6 @@
               <input id="student-deceased" name="isDeceased" type="checkbox">
               <span>Sudah wafat / almarhum</span>
             </label>
-          </div>
-          <div class="form-section-title section-spaced">Alamat sekarang (opsional)</div>
-          <div class="form-grid">
-            <label class="field"><span>Provinsi</span><select id="current-province" data-current-level="province"></select></label>
-            <label class="field"><span>Kabupaten/kota</span><select id="current-regency" data-current-level="regency"></select></label>
-            <label class="field"><span>Kecamatan</span><select id="current-district" data-current-level="district"></select></label>
-            <label class="field"><span>Desa/kelurahan</span><select id="current-village" data-current-level="village"></select></label>
-            <label class="field full-width"><span>Rincian alamat</span><input id="current-address" maxlength="250" placeholder="Jalan, dusun, atau patokan"></label>
-            <p id="current-address-status" class="field-note full-width" role="status"></p>
           </div>
         </div>
 

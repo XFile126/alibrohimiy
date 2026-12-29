@@ -962,11 +962,11 @@ final class FinanceRoutes
             Auth::requireRoles($req['auth'], ['superadmin', 'finance', 'secretary']);
             $row = Db::fetchOne(
                 $pdo,
-                "SELECT nis FROM students WHERE id = ? AND status = 'santri' AND archived_at IS NULL",
+                "SELECT nis FROM students WHERE id = ? AND archived_at IS NULL",
                 [$params[0]]
             );
             if ($row === null) {
-                throw new ApiError(404, 'Santri aktif tidak ditemukan.');
+                throw new ApiError(404, 'Santri tidak ditemukan.');
             }
             $svg = QrCode::toSvg($row['nis'], 240, 2);
             return [

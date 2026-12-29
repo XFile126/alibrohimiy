@@ -464,7 +464,6 @@ function prepareStudentExtras(student) {
   featureById('student-photo-input').value = '';
   setStudentPhotoPreview(student?.hasPhoto ? studentPhotoUrl(student) : '');
   featureById('departure-is-estimate').checked = Boolean(student?.departureIsEstimate);
-  populateCurrentAddress(student);
 }
 
 async function chooseStudentPhoto(file) {
@@ -660,7 +659,7 @@ let documentsError = '';
 let cardTemplates = [];
 let letterTemplates = [];
 let cardDraft = null;
-let cardFilter = { gender: 'all', classLevel: '', room: '', q: '' };
+let cardFilter = { status: 'santri', gender: 'all', sort: 'name', sortDirection: 'asc', q: '' };
 let cardSelectedIds = new Set();
 let cardPaper = 'A4';
 let letterDraft = null;
@@ -760,14 +759,33 @@ function cardHtml(template, student, { editable = false } = {}) {
   </div>`;
 }
 
+function compareCardStudents(a, b) {
+  const direction = cardFilter.sortDirection === 'desc' ? -1 : 1;
+  let comparison = 0;
+  if (cardFilter.sort === 'nis') {
+    comparison = (a.nis || '').localeCompare(b.nis || '', 'id', { numeric: true });
+  } else if (cardFilter.sort === 'room') {
+    comparison = compareStudentText(a.room, b.room) ||
+      (classLevelOrder(a.gender, a.classLevel) - classLevelOrder(b.gender, b.classLevel)) ||
+      compareStudentText(a.classSection, b.classSection) ||
+      compareStudentText(a.name, b.name);
+  } else if (cardFilter.sort === 'class') {
+    comparison = (classLevelOrder(a.gender, a.classLevel) - classLevelOrder(b.gender, b.classLevel)) ||
+      compareStudentText(a.classSection, b.classSection) ||
+      compareStudentText(a.room, b.room) ||
+      compareStudentText(a.name, b.name);
+  } else {
+    comparison = compareStudentText(a.name, b.name);
+  }
+  return direction * comparison;
+}
+
 function cardStudents() {
   const query = cardFilter.q.trim().toLocaleLowerCase('id');
-  return students.filter(student => student.status === 'santri'
+  return students.filter(student => (cardFilter.status === 'all' || student.status === cardFilter.status)
     && (cardFilter.gender === 'all' || student.gender === cardFilter.gender)
-    && (!cardFilter.classLevel || student.classLevel === cardFilter.classLevel)
-    && (!cardFilter.room || student.room === cardFilter.room)
     && (!query || `${student.name} ${student.nis}`.toLocaleLowerCase('id').includes(query)))
-    .sort((a, b) => compareStudentText(a.name, b.name));
+    .sort(compareCardStudents);
 }
 
 function cardStudentRows() {
@@ -792,9 +810,6 @@ function renderCardsTab() {
       : `${number(`${key}.fontPt`, 'Ukuran huruf (pt)', field.fontPt, 4, 40)}<label class="card-number"><span>Warna teks</span><input type="color" data-card-input="${key}.color" value="${escapeHtml(field.color)}"></label><label class="card-check"><input type="checkbox" data-card-input="${key}.bold" ${field.bold ? 'checked' : ''}> Tebal teks</label>${'label' in field ? `<label class="card-number"><span>Label</span><input type="text" maxlength="20" data-card-input="${key}.label" value="${escapeHtml(field.label)}"></label>` : ''}${'widthPct' in field ? number(`${key}.widthPct`, 'Lebar teks (%)', field.widthPct, 10, 100, 1) : ''}`;
     return `<div class="card-element-option card-element-setting"><label class="card-element-heading"><input type="checkbox" data-card-visible="${key}" ${field.visible ? 'checked' : ''}> <b>${label}</b></label><div class="card-element-controls">${size}</div></div>`;
   }).join('');
-  const options = values => values.map(value => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join('');
-  const santri = students.filter(student => student.status === 'santri');
-  const unique = key => [...new Set(santri.map(student => student[key]).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
   return `
     <section class="panel">
       <div class="panel-header"><div><h2>Template kartu</h2><p>Geser setiap isian dan foto langsung pada kartu. Tombol panah juga bisa dipakai.</p></div></div>
@@ -821,24 +836,41 @@ function renderCardsTab() {
     </section>
     <section class="panel admin-panel-gap">
       <div class="panel-header"><div><h2>Cetak kartu</h2><p>Di dialog cetak, pilih skala 100% dan ukuran kertas yang sama. Santri tanpa foto tetap bisa dicetak.</p></div></div>
-      <div class="alumni-filter-bar">
-        <label class="sort-control"><span>Cari</span><input type="search" data-card-filter="q" value="${escapeHtml(cardFilter.q)}" placeholder="Nama atau nomor induk"></label>
-        <label class="sort-control"><span>Kelamin</span><select data-card-filter="gender"><option value="all">Semua</option><option value="male">Putra</option><option value="female">Putri</option></select></label>
-        <label class="sort-control"><span>Kelas</span><select data-card-filter="classLevel"><option value="">Semua</option>${options(unique('classLevel'))}</select></label>
-        <label class="sort-control"><span>Kamar</span><select data-card-filter="room"><option value="">Semua</option>${options(unique('room'))}</select></label>
-        <label class="sort-control"><span>Kertas</span><select data-card-paper><option value="A4">A4</option><option value="folio">Folio (215 × 330 mm)</option></select></label>
+      <div class="table-tools student-table-tools">
+        <label class="search-box">
+          <span class="search-icon">⌕</span>
+          <input type="search" data-card-filter="q" value="${escapeHtml(cardFilter.q)}" placeholder="Cari nama atau nomor induk..." aria-label="Cari data santri">
+        </label>
       </div>
-      <div class="table-tools"><button class="button button-quiet button-small" type="button" data-card-select-all>Pilih semua yang tampil</button>
-        <button class="button button-quiet button-small" type="button" data-card-select-none>Kosongkan pilihan</button>
-        <button class="button button-primary button-small" type="button" data-card-print>Cetak <span data-card-count>${cardSelectedIds.size}</span> kartu</button></div>
+      <div class="alumni-filter-bar">
+        <label class="sort-control"><span>Status</span><select data-card-filter="status" aria-label="Filter status santri"><option value="santri">Santri</option><option value="alumni">Alumni</option><option value="all">Semua</option></select></label>
+        <label class="sort-control"><span>Kelamin</span><select data-card-filter="gender" aria-label="Filter jenis kelamin"><option value="all">Semua</option><option value="male">Putra</option><option value="female">Putri</option></select></label>
+        <label class="sort-control"><span>Urutkan</span><div class="sort-control-row"><select data-card-filter="sort" aria-label="Urutkan daftar"><option value="name">Nama</option><option value="nis">NIS / nomor induk</option><option value="room">Kamar</option><option value="class">Kelas</option></select><button class="sort-direction-toggle" type="button" data-card-sort-direction aria-label="${cardFilter.sortDirection === 'desc' ? 'Urutan menurun; ubah ke menaik' : 'Urutan menaik; ubah ke menurun'}" title="Ubah arah urutan">${cardFilter.sortDirection === 'desc' ? '↑' : '↓'}</button></div></label>
+      </div>
+      <div class="table-tools" style="justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <label class="card-check"><input type="checkbox" data-card-select-all> <span>Pilih semua</span></label>
+        <div class="inline-actions" style="align-items:flex-end;">
+          <label class="sort-control"><span>Kertas</span><select data-card-paper><option value="A4">A4</option><option value="folio">Folio (215 × 330 mm)</option></select></label>
+          <button class="button button-primary button-small" type="button" data-card-print style="min-height:38px;padding-top:0;padding-bottom:0;">Cetak <span data-card-count>${cardSelectedIds.size}</span> kartu</button>
+        </div>
+      </div>
       <div class="table-wrap table-scroll"><table><thead><tr><th>Nama</th><th>Nomor induk</th><th>Kelas</th><th>Foto</th></tr></thead><tbody id="card-student-rows">${cardStudentRows()}</tbody></table></div>
     </section>`;
+}
+
+function updateCardSelectAll() {
+  const toggle = document.querySelector('[data-card-select-all]');
+  if (!toggle) return;
+  const visible = cardStudents();
+  toggle.checked = visible.length > 0 && visible.every(student => cardSelectedIds.has(student.id));
+  toggle.indeterminate = visible.some(student => cardSelectedIds.has(student.id)) && !toggle.checked;
 }
 
 function afterRenderDocuments() {
   document.querySelectorAll('select[data-card-filter]').forEach(select => { select.value = cardFilter[select.dataset.cardFilter]; });
   const paper = document.querySelector('[data-card-paper]');
   if (paper) paper.value = cardPaper;
+  updateCardSelectAll();
 }
 
 function refreshCardPreview() {
@@ -849,6 +881,7 @@ function refreshCardPreview() {
 function refreshCardStudents() {
   featureById('card-student-rows').innerHTML = cardStudentRows();
   document.querySelector('[data-card-count]').textContent = cardSelectedIds.size;
+  updateCardSelectAll();
 }
 
 function setCardInput(input) {
@@ -1135,10 +1168,21 @@ const FEATURE_CLICKS = {
     cardDraft = null;
     await loadDocuments();
   },
-  'data-card-select-all': () => { cardStudents().forEach(student => cardSelectedIds.add(student.id)); refreshCardStudents(); },
-  'data-card-select-none': () => { cardSelectedIds = new Set(); refreshCardStudents(); },
+  'data-fullscreen-toggle': () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.();
+    } else {
+      document.exitFullscreen?.();
+    }
+  },
+  'data-card-sort-direction': element => {
+    cardFilter.sortDirection = cardFilter.sortDirection === 'desc' ? 'asc' : 'desc';
+    element.textContent = cardFilter.sortDirection === 'desc' ? '↑' : '↓';
+    element.setAttribute('aria-label', cardFilter.sortDirection === 'desc' ? 'Urutan menurun; ubah ke menaik' : 'Urutan menaik; ubah ke menurun');
+    refreshCardStudents();
+  },
   'data-card-print': async () => {
-    const chosen = students.filter(student => student.status === 'santri' && cardSelectedIds.has(student.id)).sort((a, b) => compareStudentText(a.name, b.name));
+    const chosen = students.filter(student => cardSelectedIds.has(student.id)).sort(compareCardStudents);
     if (!chosen.length) throw new Error('Pilih minimal satu santri.');
     await printHtml(cardSheets(cardDraft, chosen, cardPaper), cardPaper, 8);
   },
@@ -1187,9 +1231,15 @@ const FEATURE_CHANGES = {
     cardDraft.background_version = result.template.background_version;
     render();
   },
+  'data-card-select-all': element => {
+    cardStudents().forEach(student => cardSelectedIds[element.checked ? 'add' : 'delete'](student.id));
+    refreshCardStudents();
+    refreshCardPreview();
+  },
   'data-card-student': element => {
     cardSelectedIds[element.checked ? 'add' : 'delete'](element.dataset.cardStudent);
     document.querySelector('[data-card-count]').textContent = cardSelectedIds.size;
+    updateCardSelectAll();
     refreshCardPreview();
   },
   'data-card-paper': element => { cardPaper = element.value; },

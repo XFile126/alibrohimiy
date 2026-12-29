@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 
 const STORAGE_KEYS = {
   addressCache: 'alibrohimiy.prototype.address-cache.v1'
@@ -3504,7 +3504,6 @@ async function saveStudent(event) {
     alumniContact: status === 'alumni' ? (data.alumniContact || '').trim() : '',
     departureIsEstimate: status === 'alumni' && Boolean(data.departureDate) && document.getElementById('departure-is-estimate').checked,
     isDeceased: status === 'alumni' ? document.getElementById('student-deceased').checked : false,
-    ...(status === 'alumni' ? currentAddressValues() : {}),
     status
   };
   if (identityChanged) student.nisCorrectionReason = correctionReason;

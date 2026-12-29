@@ -355,6 +355,11 @@ button, a, summary, input, select, textarea { -webkit-tap-highlight-color: trans
   background: rgba(255, 255, 255, 0.22);
 }
 
+.fullscreen-toggle {
+  display: inline-flex;
+  cursor: pointer;
+}
+
 .sidebar-toggle svg {
   width: 19px;
   height: 19px;
