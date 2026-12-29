@@ -50,8 +50,10 @@ final class DocumentRoutes
         return [
             'widthMm' => self::number($input, 'widthMm', 30, 200, 85.6),
             'heightMm' => self::number($input, 'heightMm', 30, 200, 54),
-            'name' => $text($field('name'), 5, 28, 11, true),
-            'nis' => $text($field('nis'), 5, 39, 9, false),
+            'name' => $labeled($field('name'), 28, '') + ['fontPt' => self::number($field('name'), 'fontPt', 4, 40, 11), 'bold' => ($field('name')['bold'] ?? true) === true],
+            'nis' => $labeled($field('nis'), 39, '') + ['fontPt' => self::number($field('nis'), 'fontPt', 4, 40, 9)],
+            'class' => $labeled($field('class'), 44, 'Kelas:'),
+            'room' => $labeled($field('room'), 49, 'Kamar:'),
             'birth' => $labeled($field('birth'), 50, 'Tetala:'),
             'father' => $labeled($field('father'), 60, 'Ayah:'),
             'mother' => $labeled($field('mother'), 70, 'Ibu:'),

@@ -667,12 +667,14 @@ let letterStudentId = '';
 let letterValues = {};
 
 const PAPERS = { A4: { width: 210, height: 297 }, folio: { width: 215, height: 330 } };
-const CARD_FIELDS = { photo: 'Foto', name: 'Nama', nis: 'No. Induk', birth: 'Tetala', father: 'Nama ayah', mother: 'Nama ibu', address: 'Alamat', qr: 'QR' };
+const CARD_FIELDS = { photo: 'Foto', name: 'Nama', nis: 'No. Induk', class: 'Kelas', room: 'Kamar', birth: 'Tetala', father: 'Nama ayah', mother: 'Nama ibu', address: 'Alamat', qr: 'QR' };
 const CARD_DEFAULT_LAYOUT = {
   widthMm: 85.6, heightMm: 54,
   photo: { visible: true, x: 72, y: 22, widthMm: 21, heightMm: 28 },
-  name: { visible: true, x: 5, y: 28, fontPt: 11, bold: true, color: '#000000' },
-  nis: { visible: true, x: 5, y: 39, fontPt: 9, bold: false, color: '#000000' },
+  name: { visible: true, x: 5, y: 28, fontPt: 11, bold: true, color: '#000000', label: '' },
+  nis: { visible: true, x: 5, y: 39, fontPt: 9, bold: false, color: '#000000', label: '' },
+  class: { visible: false, x: 5, y: 44, fontPt: 8, bold: false, color: '#000000', label: 'Kelas:' },
+  room: { visible: false, x: 5, y: 49, fontPt: 8, bold: false, color: '#000000', label: 'Kamar:' },
   birth: { visible: true, x: 5, y: 50, fontPt: 8, bold: false, color: '#000000', label: 'Tetala:' },
   father: { visible: true, x: 5, y: 60, fontPt: 8, bold: false, color: '#000000', label: 'Ayah:' },
   mother: { visible: true, x: 5, y: 70, fontPt: 8, bold: false, color: '#000000', label: 'Ibu:' },
@@ -688,7 +690,10 @@ const newCardDraft = () => ({ id: '', name: '', background_version: null, layout
 /** Template yang disimpan sebelum ada isian baru: isian itu disembunyikan agar desain lama tidak berubah. */
 function completeCardTemplate(template) {
   for (const [key, field] of Object.entries(CARD_DEFAULT_LAYOUT)) {
-    if (typeof field === 'object') template.layout[key] ??= { ...field, visible: false };
+    if (typeof field === 'object') {
+      template.layout[key] ??= { ...field, visible: false };
+      if ('label' in field) template.layout[key].label ??= field.label;
+    }
   }
   return template;
 }
@@ -753,6 +758,7 @@ function cardHtml(template, student, { editable = false } = {}) {
   return `<div class="id-card" style="width:${Number(layout.widthMm)}mm;height:${Number(layout.heightMm)}mm">
     ${template.background_version ? `<img class="card-background" draggable="false" src="/api/card-templates/${encodeURIComponent(template.id)}/image?v=${encodeURIComponent(template.background_version)}" alt="">` : ''}
     ${photo}${text('name', student.name)}${text('nis', student.nis)}
+    ${text('class', studentClass(student) || '-')}${text('room', student.room || '-')}
     ${text('birth', [student.birthPlace, longDate(student.birthDate)].filter(Boolean).join(', ') || '-')}
     ${text('address', [student.hamlet, student.village, student.district, student.regency].filter(Boolean).join(', ') || '-')}
     ${text('father', student.fatherName || '-')}${text('mother', student.motherName || '-')}${qr}
@@ -790,7 +796,7 @@ function cardStudents() {
 
 function cardStudentRows() {
   return cardStudents().map(student => `<tr><td><label><input type="checkbox" data-card-student="${escapeHtml(student.id)}" ${cardSelectedIds.has(student.id) ? 'checked' : ''}> ${escapeHtml(student.name)}</label></td>
-    <td class="nis-cell">${escapeHtml(student.nis)}</td><td>${escapeHtml(studentClass(student))}</td><td>${student.hasPhoto ? 'Ada' : 'Belum ada'}</td></tr>`).join('');
+    <td class="nis-cell">${escapeHtml(student.nis)}</td><td>${escapeHtml(studentClass(student))}</td><td>${escapeHtml(student.room || '-')}</td><td>${student.status === 'alumni' ? 'Alumni' : 'Santri'}</td><td>${student.hasPhoto ? 'Ada' : 'Belum ada'}</td></tr>`).join('');
 }
 
 function cardPreviewStudent() {
@@ -854,7 +860,7 @@ function renderCardsTab() {
           <button class="button button-primary button-small" type="button" data-card-print style="min-height:38px;padding-top:0;padding-bottom:0;">Cetak <span data-card-count>${cardSelectedIds.size}</span> kartu</button>
         </div>
       </div>
-      <div class="table-wrap table-scroll"><table><thead><tr><th>Nama</th><th>Nomor induk</th><th>Kelas</th><th>Foto</th></tr></thead><tbody id="card-student-rows">${cardStudentRows()}</tbody></table></div>
+      <div class="table-wrap table-scroll"><table><thead><tr><th>Nama</th><th>Nomor induk</th><th>Kelas</th><th>Kamar</th><th>Status</th><th>Foto</th></tr></thead><tbody id="card-student-rows">${cardStudentRows()}</tbody></table></div>
     </section>`;
 }
 
