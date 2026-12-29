@@ -3,6 +3,25 @@
 Catatan teknis perubahan. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/) dan penomoran [Semantic Versioning](https://semver.org/lang/id/).
 Selama versi masih `0.x`, aplikasi belum dirilis dan perubahan yang tidak kompatibel masih bisa terjadi.
 
+## [1.2.3]
+
+### Ditambahkan
+- Kolom **Kamar** dan **Status** (`Santri`/`Alumni`) di tabel tab **Kartu santri** (di sebelah kiri kolom **Foto**).
+- Elemen kartu baru **Kelas** (label default `Kelas:`) dan **Kamar** (label default `Kamar:`), tersembunyi secara default pada template yang sudah tersimpan.
+- Opsi label pada elemen kartu **Nama** dan **No. Induk** dengan nilai default kosong.
+- Tombol mode layar penuh di kiri atas topbar.
+- Opsi urutan **Kamar** dan **Kelas** serta tombol ubah arah urutan (`↓`/`↑`) di tab **Kartu & surat**.
+
+### Diubah
+- Filter di tab **Kartu & surat** disamakan dengan tab **Data santri**: kotak pencarian di atas, diikuti satu baris filter **Status**, **Kelamin**, dan **Urutkan**.
+- Tombol **Pilih semua yang tampil** dan **Kosongkan pilihan** digabung menjadi satu checkbox **Pilih semua** di paling kiri.
+- Pilihan ukuran kertas (**A4** / **Folio**) dipindahkan ke sebelah kiri tombol **Cetak kartu** dengan tinggi yang disamakan.
+- Formulir **Alamat sekarang (opsional)** dihapus saat mengubah status santri menjadi alumni; perubahan alamat cukup dilakukan pada alamat asli di atas.
+
+### Diperbaiki
+- QR code nomor induk pada endpoint `/api/finance/students/{id}/qr` sekarang tetap tampil untuk data alumni (tidak lagi dibatasi hanya `status = 'santri'`).
+- Tombol mode layar penuh sekarang tampil di layar desktop maupun mobile.
+
 ## [1.1.0]
 
 ### Ditambahkan
