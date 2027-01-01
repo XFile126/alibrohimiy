@@ -1024,6 +1024,18 @@ td {
   vertical-align: middle;
 }
 
+/* Baris tabel pada daftar santri dan alumni dibuat lebih rapat. */
+#student-table-region td,
+#alumni-table-region td {
+  padding: 7px 12px;
+}
+
+#student-table-region .secondary-text,
+#alumni-table-region .secondary-text {
+  margin-top: 1px;
+  line-height: 1.2;
+}
+
 tbody tr:hover { background-color: rgba(14, 148, 103, 0.03); }
 
 .student-name { color: var(--ink); font-weight: 700; }
@@ -1305,6 +1317,13 @@ body.auth-view .page-wrap {
   padding: 36px 18px 48px;
 }
 
+body.auth-view #page-content {
+  width: 100%;
+  max-width: 420px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
 .login-brand-wrap {
   display: flex;
   flex-direction: column;
@@ -1337,6 +1356,7 @@ body.auth-view .page-wrap {
 
 .auth-login-panel {
   width: 100%;
+  max-width: 420px;
   margin: 0 auto 20px;
   border-top: 3px solid var(--primary);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
