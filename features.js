@@ -312,7 +312,7 @@ function askDuplicate(duplicates) {
       eyebrow: 'MUNGKIN DATA GANDA',
       title: 'Orang ini mungkin sudah tercatat',
       body: `${duplicateListHtml(duplicates)}
-        <div class="inline-actions">${openable.map(item => `<button class="button button-quiet button-small" type="button" data-open-duplicate="${escapeHtml(item.id)}">Buka data ${escapeHtml(item.nis)}</button>`).join('')}</div>`,
+        <div class="inline-actions">${openable.map(item => `<button class="button button-quiet button-small icon-action" type="button" data-open-duplicate="${escapeHtml(item.id)}" aria-label="Buka data ${escapeHtml(item.nis)}" title="Buka data ${escapeHtml(item.nis)}">${actionIcon('open')}</button>`).join('')}</div>`,
       submitLabel: 'Tetap simpan sebagai orang berbeda',
       onSubmit: () => { resolve(true); closeFeatureModal(); }
     });
@@ -604,7 +604,7 @@ function renderKoordaPage() {
     <td><div class="inline-actions">
       <button class="table-action" type="button" data-koorda-view="${escapeHtml(id)}">Lihat anggota</button>
       <button class="table-action" type="button" data-koorda-export="${escapeHtml(id)}">Ekspor</button>
-      ${manage ? `<button class="table-action" type="button" data-koorda-rename="${escapeHtml(id)}">Ubah nama</button><button class="table-action table-action-danger" type="button" data-koorda-delete="${escapeHtml(id)}">Hapus</button>` : ''}
+      ${manage ? `<button class="table-action icon-action" type="button" data-koorda-rename="${escapeHtml(id)}" aria-label="Ubah nama koorda ${escapeHtml(name)}" title="Ubah nama">${actionIcon('edit')}</button><button class="table-action table-action-danger icon-action" type="button" data-koorda-delete="${escapeHtml(id)}" aria-label="Hapus koorda ${escapeHtml(name)}" title="Hapus">${actionIcon('delete')}</button>` : ''}
     </div></td></tr>`;
   const viewingName = koordaViewing === 'none' ? 'Belum masuk koorda' : koordaData.koorda.find(item => item.id === koordaViewing)?.name;
   const members = viewingName ? students.filter(student => student.status === 'alumni' && koordaMatches(student, koordaViewing)) : [];
@@ -825,17 +825,21 @@ function renderCardsTab() {
           <label class="field"><span>Template</span><select data-card-template><option value="" ${cardDraft.id ? '' : 'selected'}>+ Template baru</option>${cardTemplates.map(item => `<option value="${escapeHtml(item.id)}" ${item.id === cardDraft.id ? 'selected' : ''}>${escapeHtml(item.name)}</option>`).join('')}</select></label>
           <label class="field"><span>Nama template <b>*</b></span><input data-card-name maxlength="120" value="${escapeHtml(cardDraft.name)}" placeholder="Contoh: Kartu santri 2026"></label>
           <div class="card-elements">
-            <button id="elemen-kartu-btn" class="button button-primary button-small" type="button" data-card-elements-toggle aria-controls="dropdown-elemen-kartu" aria-expanded="false">Elemen Kartu</button>
+            <button id="elemen-kartu-btn" class="button button-primary button-small card-elements-toggle" type="button" data-card-elements-toggle aria-controls="dropdown-elemen-kartu" aria-expanded="false">Elemen Kartu</button>
             <div id="dropdown-elemen-kartu" class="card-elements-menu" role="group" aria-label="Pengaturan elemen kartu" hidden>
               <div class="card-element-setting"><b>Ukuran kartu</b><div class="card-element-controls">${number('widthMm', 'Lebar kartu (mm)', layout.widthMm, 30, 200, 0.1)}${number('heightMm', 'Tinggi kartu (mm)', layout.heightMm, 30, 200, 0.1)}</div></div>
               ${elementOptions}
             </div>
           </div>
-          <div class="inline-actions">
-            <button class="button button-primary button-small" type="button" data-card-save>Simpan template</button><span class="saved-note" id="card-saved" role="status"></span>
-            ${cardDraft.id ? `<label class="button button-quiet button-small">Unggah gambar latar<input type="file" accept="image/jpeg,image/png" data-card-background hidden></label>
-              ${cardDraft.background_version ? '<button class="button button-quiet button-small" type="button" data-card-background-remove>Hapus latar</button>' : ''}
-              <button class="button button-quiet button-small" type="button" data-card-delete>Hapus template</button>` : '<span class="secondary-text">Simpan dulu untuk mengunggah gambar latar.</span>'}
+          <div class="card-template-actions">
+            <div class="card-template-action-row">
+              <button class="button button-primary button-small card-template-action-button" type="button" data-card-save>Simpan template</button>
+              ${cardDraft.id ? `<button class="button button-primary button-small icon-action card-template-delete" type="button" data-card-delete aria-label="Hapus template kartu" title="Hapus template">${actionIcon('delete')}</button>` : ''}
+              ${cardDraft.id ? `<label class="button button-quiet button-small card-template-action-button">Unggah gambar latar<input type="file" accept="image/jpeg,image/png" data-card-background hidden></label>` : ''}
+              ${cardDraft.id && cardDraft.background_version ? `<button class="button button-quiet button-small icon-action card-template-background-remove" type="button" data-card-background-remove aria-label="Hapus gambar latar" title="Hapus gambar latar">${actionIcon('delete')}</button>` : ''}
+            </div>
+            ${cardDraft.id ? '' : '<span class="secondary-text">Simpan dulu untuk mengunggah gambar latar.</span>'}
+            <span class="saved-note" id="card-saved" role="status"></span>
           </div>
         </div>
       </div>
@@ -1032,7 +1036,7 @@ function letterSignatureRows() {
   return letterDraft.signatures.map((item, index) => `<div class="card-field-row">
     <input data-signature="${index}.role" maxlength="120" value="${escapeHtml(item.role)}" placeholder="Jabatan" aria-label="Jabatan ${index + 1}">
     <input data-signature="${index}.name" maxlength="120" value="${escapeHtml(item.name)}" placeholder="Nama (boleh kosong)" aria-label="Nama ${index + 1}">
-    <button class="button button-quiet button-small signature-remove" type="button" data-signature-remove="${index}" aria-label="Hapus tanda tangan ${index + 1}">Hapus</button></div>`).join('');
+    <button class="button button-quiet button-small signature-remove icon-action" type="button" data-signature-remove="${index}" aria-label="Hapus tanda tangan ${index + 1}" title="Hapus tanda tangan">${actionIcon('delete')}</button></div>`).join('');
 }
 
 function refreshSignatures() {
@@ -1058,8 +1062,8 @@ function renderLettersTab() {
           <button class="button button-primary button-small" type="button" data-letter-save>Simpan template</button><span class="saved-note" id="letter-saved" role="status"></span>
           ${letterDraft.id ? `<button class="button button-quiet button-small" type="button" data-letter-copy>Salin jadi template baru</button>
             <label class="button button-quiet button-small">Unggah kop surat<input type="file" accept="image/jpeg,image/png" data-letterhead hidden></label>
-            ${letterDraft.letterhead_version ? '<button class="button button-quiet button-small" type="button" data-letterhead-remove>Hapus kop</button>' : ''}
-            <button class="button button-quiet button-small" type="button" data-letter-delete>Hapus template</button>` : '<span class="secondary-text">Simpan dulu untuk mengunggah kop surat.</span>'}
+            ${letterDraft.letterhead_version ? `<button class="button button-quiet button-small icon-action" type="button" data-letterhead-remove aria-label="Hapus kop surat" title="Hapus kop surat">${actionIcon('delete')}</button>` : ''}
+            <button class="button button-quiet button-small icon-action" type="button" data-letter-delete aria-label="Hapus template surat" title="Hapus template">${actionIcon('delete')}</button>` : '<span class="secondary-text">Simpan dulu untuk mengunggah kop surat.</span>'}
         </div>
       </div>
     </section>

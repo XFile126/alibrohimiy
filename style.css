@@ -1090,6 +1090,24 @@ tbody tr:hover { background-color: rgba(14, 148, 103, 0.03); }
 
 .table-action + .table-action { margin-left: 4px; }
 
+.icon-action {
+  justify-content: center;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0;
+  line-height: 1;
+}
+
+.action-icon-svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+
+.button.icon-action { min-width: 32px; }
+
 .table-action-danger {
   color: #dc3545;
   background: #fff5f5;
@@ -1779,6 +1797,16 @@ body.auth-view #page-content {
 .card-preview .id-card { box-shadow: 0 0 0 1px var(--line); }
 .card-settings { flex: 1 1 340px; display: grid; gap: 12px; align-content: start; }
 .card-elements { position: relative; }
+.card-elements-toggle { width: 100%; }
+.card-template-actions { display: grid; gap: 8px; }
+.card-template-action-row { display: flex; gap: 8px; align-items: stretch; flex-wrap: nowrap; width: 100%; }
+.card-template-action-button { flex: 1 1 auto; min-width: 0; justify-content: center; white-space: nowrap; }
+.card-template-delete,
+.card-template-background-remove { flex: 0 0 36px; width: 36px; padding: 0; }
+.card-template-actions .button-primary { color: #fff; }
+.card-template-delete,
+.card-template-background-remove { width: 36px; min-width: 36px; height: 36px; }
+.card-template-actions > .saved-note { display: block; }
 .card-elements-menu { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; display: grid; gap: 10px; width: min(440px, calc(100vw - 48px)); max-height: min(70vh, 560px); overflow: auto; padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; box-shadow: 0 8px 24px rgba(24, 31, 54, 0.16); }
 .card-elements-menu[hidden] { display: none; }
 .card-element-setting { display: grid; gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 5px; }

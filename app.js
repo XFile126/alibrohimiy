@@ -1150,10 +1150,10 @@ function renderPlacementCatalog() {
   const genderTables = ['male', 'female'].map(gender => {
     const classRows = knownClassLevels.filter(item => item.gender === gender && item.is_active !== false)
       .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name, 'id'))
-      .map(item => `<tr><td>${escapeHtml(item.name)}</td><td>${escapeHtml(item.sort_order)}</td>${canEditCatalog ? `<td><button class="table-action" type="button" data-edit-class-level="${escapeHtml(item.id)}">Ubah</button><button class="table-action" type="button" data-remove-class-level="${escapeHtml(item.id)}">Hapus</button></td>` : ''}</tr>`).join('');
+      .map(item => `<tr><td>${escapeHtml(item.name)}</td><td>${escapeHtml(item.sort_order)}</td>${canEditCatalog ? `<td><button class="table-action icon-action" type="button" data-edit-class-level="${escapeHtml(item.id)}" aria-label="Ubah kelas ${escapeHtml(item.name)}" title="Ubah">${actionIcon('edit')}</button><button class="table-action table-action-danger icon-action" type="button" data-remove-class-level="${escapeHtml(item.id)}" aria-label="Hapus kelas ${escapeHtml(item.name)}" title="Hapus">${actionIcon('delete')}</button></td>` : ''}</tr>`).join('');
     const roomRows = knownRooms.filter(item => item.gender === gender)
       .sort((a, b) => a.name.localeCompare(b.name, 'id'))
-      .map(item => `<tr><td>${escapeHtml(item.name)}</td>${canEditCatalog ? `<td><button class="table-action" type="button" data-edit-room="${escapeHtml(item.id)}">Ubah</button><button class="table-action" type="button" data-remove-room="${escapeHtml(item.id)}">Hapus</button></td>` : ''}</tr>`).join('');
+      .map(item => `<tr><td>${escapeHtml(item.name)}</td>${canEditCatalog ? `<td><button class="table-action icon-action" type="button" data-edit-room="${escapeHtml(item.id)}" aria-label="Ubah kamar ${escapeHtml(item.name)}" title="Ubah">${actionIcon('edit')}</button><button class="table-action table-action-danger icon-action" type="button" data-remove-room="${escapeHtml(item.id)}" aria-label="Hapus kamar ${escapeHtml(item.name)}" title="Hapus">${actionIcon('delete')}</button></td>` : ''}</tr>`).join('');
     const label = gender === 'male' ? 'Putra' : 'Putri';
     return `<section class="placement-catalog-group"><h3>Daftar kamar dan kelas ${label.toLowerCase()}</h3><h4>Kelas</h4>
       ${classRows ? `<div class="table-wrap"><table class="placement-catalog-table"><thead><tr><th>Nama kelas</th><th>Urutan</th>${canEditCatalog ? '<th>Aksi</th>' : ''}</tr></thead><tbody>${classRows}</tbody></table></div>` : '<p class="secondary-text">Belum ada kelas.</p>'}
@@ -1172,6 +1172,18 @@ function renderPlacementCatalog() {
     ${editForm}
     <div class="panel-body placement-catalog-tables">${genderTables}</div>
   </section>`;
+}
+
+function actionIcon(name) {
+  const paths = {
+    open: '<path d="M14 3h7v7M21 3 10 14"/><path d="M18 13v7H4V6h7"/>',
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/>',
+    delete: '<path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/>',
+    receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6m-6 4h6"/>',
+    view: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+    clear: '<path d="m6 6 12 12M18 6 6 18"/>'
+  };
+  return `<svg class="action-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ''}</svg>`;
 }
 
 function statCard(label, value, hint, icon) {
@@ -1480,7 +1492,7 @@ function studentTable(list, options = {}) {
     const editable = studentCanEdit(student);
     const canDelete = options.allowDelete === true && ['superadmin', 'secretary'].includes(activeRole);
     const action = editable
-      ? `<button class="table-action" type="button" data-edit-student="${escapeHtml(student.id)}">Buka</button>${canDelete ? ` <button class="table-action table-action-danger" type="button" data-delete-student="${escapeHtml(student.id)}">Hapus</button>` : ''}`
+      ? `<button class="table-action icon-action" type="button" data-edit-student="${escapeHtml(student.id)}" aria-label="Buka data ${escapeHtml(student.name)}" title="Buka">${actionIcon('open')}</button>${canDelete ? ` <button class="table-action table-action-danger icon-action" type="button" data-delete-student="${escapeHtml(student.id)}" aria-label="Hapus data ${escapeHtml(student.name)}" title="Hapus">${actionIcon('delete')}</button>` : ''}`
       : '<span class="secondary-text">Lihat saja</span>';
     const statusLabel = student.status === 'alumni'
       ? (student.isDeceased ? 'Alumni (Wafat)' : 'Alumni')
@@ -1922,7 +1934,7 @@ function examEntryRowMarkup(id) {
     <label class="field"><span>Nama materi/fan <b>*</b></span><input data-exam-subject required maxlength="120" placeholder="Contoh: Nahwu"></label>
     <label class="field"><span>Kelompok fan <b>*</b></span><select data-exam-category><option value="pokok">Fan pokok</option><option value="non-pokok">Fan non-pokok</option></select></label>
     <label class="field"><span>Tanggal ujian <b>*</b></span>${datePickerControl({ id: dateId, name: `date-${id}`, required: true, label: 'tanggal ujian' })}</label>
-    <button class="button button-quiet exam-entry-remove" type="button" data-remove-exam-row aria-label="Hapus baris ujian">Hapus</button>
+    <button class="button button-quiet exam-entry-remove icon-action" type="button" data-remove-exam-row aria-label="Hapus baris ujian" title="Hapus baris ujian">${actionIcon('delete')}</button>
   </div>`;
 }
 
@@ -1976,7 +1988,7 @@ function renderExamsPanel() {
           <label class="field"><span>Tahun ajaran Hijriah <b>*</b></span><input name="academicYear" required maxlength="9" pattern="[0-9]{4}-[0-9]{4}" placeholder="1448-1449"></label>
           <label class="field"><span>Semester <b>*</b></span><select name="semester" required><option value="1">Semester 1</option><option value="2">Semester 2</option></select></label>
           <fieldset class="field full-width exam-class-selection"><legend>Kelas yang mengikuti ujian <b>*</b></legend>
-            <div class="exam-class-toolbar"><span>${examClassChoices.length} kelas tersedia</span><div><button type="button" data-exam-classes-select-all>Pilih semua</button><button type="button" data-exam-classes-clear>Hapus pilihan</button></div></div>
+            <div class="exam-class-toolbar"><span>${examClassChoices.length} kelas tersedia</span><div><button type="button" data-exam-classes-select-all>Pilih semua</button><button class="icon-action" type="button" data-exam-classes-clear aria-label="Hapus pilihan kelas" title="Hapus pilihan">${actionIcon('clear')}</button></div></div>
             <div class="exam-class-checklist">${examClassChoices.length ? examClassChoices.map(key => { const [level, section] = key.split('|'); return `<label><input type="checkbox" name="examClasses" value="${escapeHtml(key)}"><span>${escapeHtml(level)}${section ? ` <small>${escapeHtml(section)}</small>` : ''}</span></label>`; }).join('') : '<p class="exam-class-empty">Belum ada kelas terdaftar.</p>'}</div>
           </fieldset>
         </div>
@@ -2023,7 +2035,7 @@ function renderFeesPanel() {
   const years = [...new Set(fees.map(fee => fee.academicYear))].sort((a, b) => b.localeCompare(a));
   const yearGroups = years.map(year => {
     const rows = fees.filter(fee => fee.academicYear === year).sort((a, b) => a.name.localeCompare(b.name, 'id')).map(fee =>
-      `<tr><td><span class="student-name">${escapeHtml(fee.name)}</span><span class="secondary-text">${escapeHtml(fee.note || '—')}</span></td><td>${escapeHtml(fee.classLevel || 'Semua kelas')}</td><td>${escapeHtml(formatCurrency(fee.amount))}</td><td>${escapeHtml(fee.dueDate ? formatDisplayDate(fee.dueDate) : 'Belum ditentukan')}</td><td>${fee.siblingDiscountPercent}%</td><td>${editable ? `<button class="table-action" type="button" data-edit-fee="${escapeHtml(fee.id)}">Ubah</button> ${fee.isActive ? `<button class="table-action" type="button" data-bulk-charge-fee="${escapeHtml(fee.id)}">Tagih semua</button>` : '<span class="secondary-text">Nonaktif</span>'}` : ''}</td></tr>`
+      `<tr><td><span class="student-name">${escapeHtml(fee.name)}</span><span class="secondary-text">${escapeHtml(fee.note || '—')}</span></td><td>${escapeHtml(fee.classLevel || 'Semua kelas')}</td><td>${escapeHtml(formatCurrency(fee.amount))}</td><td>${escapeHtml(fee.dueDate ? formatDisplayDate(fee.dueDate) : 'Belum ditentukan')}</td><td>${fee.siblingDiscountPercent}%</td><td>${editable ? `<button class="table-action icon-action" type="button" data-edit-fee="${escapeHtml(fee.id)}" aria-label="Ubah biaya ${escapeHtml(fee.name)}" title="Ubah">${actionIcon('edit')}</button> ${fee.isActive ? `<button class="table-action icon-action" type="button" data-bulk-charge-fee="${escapeHtml(fee.id)}" aria-label="Tagih semua untuk ${escapeHtml(fee.name)}" title="Tagih semua">${actionIcon('receipt')}</button>` : '<span class="secondary-text">Nonaktif</span>'}` : ''}</td></tr>`
     ).join('');
     return `<details class="exam-period-archive finance-fee-year" ${year === years[0] ? 'open' : ''}><summary><strong>Tahun ajaran ${escapeHtml(year)}</strong></summary><div class="table-wrap"><table><thead><tr><th>Jenis biaya</th><th>Kelas</th><th>Nominal dasar</th><th>Jatuh tempo</th><th>Diskon saudara kedua+</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
   }).join('');
@@ -2070,8 +2082,8 @@ function renderFinanceFamiliesCompact() {
         </div>
         <div class="family-member-list">${family.members.map(member => `
           <div class="family-member-row"><span><strong>${escapeHtml(member.name)}</strong><small>NIS ${escapeHtml(member.nis)}</small></span>
-            <span class="family-member-actions"><button class="table-action" type="button" data-edit-family-member="${escapeHtml(family.id)}" data-student-id="${escapeHtml(member.studentId)}">Ubah</button>
-            <button class="table-action" type="button" data-remove-family-member="${escapeHtml(family.id)}" data-student-id="${escapeHtml(member.studentId)}">Hapus</button></span>
+            <span class="family-member-actions"><button class="table-action icon-action" type="button" data-edit-family-member="${escapeHtml(family.id)}" data-student-id="${escapeHtml(member.studentId)}" aria-label="Ubah anggota ${escapeHtml(member.name)}" title="Ubah">${actionIcon('edit')}</button>
+            <button class="table-action table-action-danger icon-action" type="button" data-remove-family-member="${escapeHtml(family.id)}" data-student-id="${escapeHtml(member.studentId)}" aria-label="Hapus anggota ${escapeHtml(member.name)}" title="Hapus">${actionIcon('delete')}</button></span>
             <div class="family-member-edit" data-member-edit-box="${escapeHtml(member.studentId)}" hidden>
               <label class="field"><span>Cari santri pengganti berdasarkan nama atau NIS</span><input type="search" autocomplete="off" placeholder="Ketik minimal 2 karakter…" data-member-replace-search="${escapeHtml(family.id)}:${escapeHtml(member.studentId)}"></label>
               <div class="family-search-results" data-member-replace-results="${escapeHtml(family.id)}:${escapeHtml(member.studentId)}" role="listbox"></div>
@@ -2111,8 +2123,8 @@ function renderFinanceFamilies() {
       </div>
       <div class="family-member-list">${family.members.map(member => `
         <div class="family-member-row"><span><strong>${escapeHtml(member.name)}</strong><small>NIS ${escapeHtml(member.nis)}</small></span>
-          <span class="family-member-actions"><button class="table-action" type="button" data-edit-family-member="${escapeHtml(family.id)}" data-student-id="${escapeHtml(member.studentId)}">Ubah</button>
-          <button class="table-action" type="button" data-remove-family-member="${escapeHtml(family.id)}" data-student-id="${escapeHtml(member.studentId)}">Hapus</button></span>
+          <span class="family-member-actions"><button class="table-action icon-action" type="button" data-edit-family-member="${escapeHtml(family.id)}" data-student-id="${escapeHtml(member.studentId)}" aria-label="Ubah anggota ${escapeHtml(member.name)}" title="Ubah">${actionIcon('edit')}</button>
+          <button class="table-action table-action-danger icon-action" type="button" data-remove-family-member="${escapeHtml(family.id)}" data-student-id="${escapeHtml(member.studentId)}" aria-label="Hapus anggota ${escapeHtml(member.name)}" title="Hapus">${actionIcon('delete')}</button></span>
           <div class="family-member-edit" data-member-edit-box="${escapeHtml(member.studentId)}" hidden>
             <label class="field"><span>Cari santri pengganti berdasarkan nama atau NIS</span><input type="search" autocomplete="off" placeholder="Ketik minimal 2 karakter…" data-member-replace-search="${escapeHtml(family.id)}:${escapeHtml(member.studentId)}"></label>
             <div class="family-search-results" data-member-replace-results="${escapeHtml(family.id)}:${escapeHtml(member.studentId)}" role="listbox"></div>
@@ -2500,7 +2512,7 @@ function alumniTable(list) {
   const rows = list.map(student => {
     const editable = studentCanEdit(student);
     const action = editable
-      ? `<button class="table-action" type="button" data-edit-student="${escapeHtml(student.id)}">Buka</button>`
+      ? `<button class="table-action icon-action" type="button" data-edit-student="${escapeHtml(student.id)}" aria-label="Buka data ${escapeHtml(student.name)}" title="Buka">${actionIcon('open')}</button>`
       : '<span class="secondary-text">Lihat saja</span>';
     const currentPlace = [student.currentVillage, student.currentDistrict, student.currentRegency].filter(Boolean).join(', ');
     const metaItems = [
@@ -2634,7 +2646,7 @@ function renderAdmin() {
       <td>
         <div class="inline-actions">
           <button class="table-action" type="button" data-admin-reset="${escapeHtml(user.id)}">Reset sandi</button>
-          ${!isSelf ? `<button class="table-action" type="button" data-admin-toggle="${escapeHtml(user.id)}" data-active="${user.is_active ? 'true' : 'false'}">${user.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button><button class="table-action table-action-danger" type="button" data-admin-delete="${escapeHtml(user.id)}">Hapus akun</button>` : '<span class="secondary-text">Akun aktif Anda</span>'}
+          ${!isSelf ? `<button class="table-action" type="button" data-admin-toggle="${escapeHtml(user.id)}" data-active="${user.is_active ? 'true' : 'false'}">${user.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button><button class="table-action table-action-danger icon-action" type="button" data-admin-delete="${escapeHtml(user.id)}" aria-label="Hapus akun ${escapeHtml(user.display_name)}" title="Hapus akun">${actionIcon('delete')}</button>` : '<span class="secondary-text">Akun aktif Anda</span>'}
         </div>
       </td>
     </tr>`;
@@ -3240,7 +3252,7 @@ async function loadResidenceHistory(studentId) {
       const address = [item.hamlet, item.village, item.district, item.regency, item.province].filter(Boolean).join(', ');
       const fromText = formatDisplayDate(apiDate(item.valid_from)) || '—';
       const untilText = item.valid_until ? formatDisplayDate(apiDate(item.valid_until)) : 'Sekarang';
-      return `<div class="residence-item"><strong>${escapeHtml(address || 'Alamat tidak lengkap')}</strong><small>Berlaku: ${escapeHtml(fromText)} s.d. ${escapeHtml(untilText)}</small>${['superadmin','secretary'].includes(activeRole) ? `<button class="table-action" data-delete-history="residences" data-history-id="${escapeHtml(item.id)}">Hapus riwayat</button>` : ''}</div>`;
+      return `<div class="residence-item"><strong>${escapeHtml(address || 'Alamat tidak lengkap')}</strong><small>Berlaku: ${escapeHtml(fromText)} s.d. ${escapeHtml(untilText)}</small>${['superadmin','secretary'].includes(activeRole) ? `<button class="table-action table-action-danger icon-action" type="button" data-delete-history="residences" data-history-id="${escapeHtml(item.id)}" aria-label="Hapus riwayat alamat" title="Hapus riwayat">${actionIcon('delete')}</button>` : ''}</div>`;
     }).join('');
   } catch (error) {
     list.innerHTML = `<div class="field-note address-error">${escapeHtml(error.message)}</div>`;
@@ -3257,7 +3269,7 @@ async function loadPlacementHistory(studentId) {
     list.innerHTML = result.placements?.length ? result.placements.map(item => {
       const oldText = [item.old_class_level, item.old_class_section, item.old_room].filter(Boolean).join(' · ') || '—';
       const newText = [item.new_class_level, item.new_class_section, item.new_room].filter(Boolean).join(' · ') || '— (alumni)';
-      return `<div class="residence-item"><strong>${escapeHtml(oldText)} → ${escapeHtml(newText)}</strong><small>${escapeHtml(new Date(item.changed_at).toLocaleString('id-ID'))}</small>${['superadmin','secretary'].includes(activeRole) ? `<button class="table-action" data-delete-history="placements" data-history-id="${escapeHtml(item.id)}">Hapus riwayat</button>` : ''}</div>`;
+      return `<div class="residence-item"><strong>${escapeHtml(oldText)} → ${escapeHtml(newText)}</strong><small>${escapeHtml(new Date(item.changed_at).toLocaleString('id-ID'))}</small>${['superadmin','secretary'].includes(activeRole) ? `<button class="table-action table-action-danger icon-action" type="button" data-delete-history="placements" data-history-id="${escapeHtml(item.id)}" aria-label="Hapus riwayat penempatan" title="Hapus riwayat">${actionIcon('delete')}</button>` : ''}</div>`;
     }).join('') : '<div class="secondary-text">Belum ada riwayat kelas atau kamar.</div>';
   } catch (error) { list.innerHTML = `<div class="field-note address-error">${escapeHtml(error.message)}</div>`; }
 }
