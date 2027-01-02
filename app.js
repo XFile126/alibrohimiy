@@ -1338,11 +1338,6 @@ const EXPORT_COLUMNS = [
   { key: 'departureIsEstimate', header: 'Tgl Boyong Perkiraan' },
   { key: 'alumniContact', header: 'Kontak Alumni' },
   { key: 'isDeceased',    header: 'Sudah Wafat' },
-  { key: 'currentAddress',  header: 'Alamat Sekarang' },
-  { key: 'currentVillage',  header: 'Desa Sekarang' },
-  { key: 'currentDistrict', header: 'Kecamatan Sekarang' },
-  { key: 'currentRegency',  header: 'Kabupaten Sekarang' },
-  { key: 'currentProvince', header: 'Provinsi Sekarang' },
 ];
 
 function buildExcelBlob(list) {

@@ -41,11 +41,6 @@ final class StudentRoutes
         ['key' => 'departureIsEstimate', 'header' => 'Tgl Boyong Perkiraan', 'example' => 'Ya / Tidak'],
         ['key' => 'alumniContact',  'header' => 'Kontak Alumni',      'example' => '08129876543'],
         ['key' => 'isDeceased',     'header' => 'Sudah Wafat',        'example' => 'Wafat / Belum'],
-        ['key' => 'currentAddress',  'header' => 'Alamat Sekarang',    'example' => 'Jl. Raya No. 1'],
-        ['key' => 'currentVillage',  'header' => 'Desa Sekarang',      'example' => 'Rombasan'],
-        ['key' => 'currentDistrict', 'header' => 'Kecamatan Sekarang', 'example' => 'Pragaan'],
-        ['key' => 'currentRegency',  'header' => 'Kabupaten Sekarang', 'example' => 'Sumenep'],
-        ['key' => 'currentProvince', 'header' => 'Provinsi Sekarang',  'example' => 'Jawa Timur'],
     ];
 
     public static function register(array &$routes, PDO $pdo): void
