@@ -1160,11 +1160,14 @@ function renderPlacementCatalog() {
       <h4>Kamar</h4>${roomRows ? `<div class="table-wrap"><table class="placement-catalog-table"><thead><tr><th>Nama kamar</th>${canEditCatalog ? '<th>Aksi</th>' : ''}</tr></thead><tbody>${roomRows}</tbody></table></div>` : '<p class="secondary-text">Belum ada kamar.</p>'}
     </section>`;
   }).join('');
-  const editForm = canEditCatalog ? `<form id="placement-catalog-form" class="panel-body placement-catalog-form" autocomplete="off">
-      <label class="field placement-gender-field"><span>Jenis kelamin</span><select name="gender"><option value="male" ${placementGender === 'male' ? 'selected' : ''}>Putra</option><option value="female" ${placementGender === 'female' ? 'selected' : ''}>Putri</option></select></label>
+  const editForm = canEditCatalog ? `<div class="placement-catalog-add-grid">${['male', 'female'].map(gender => {
+    const label = gender === 'male' ? 'Putra' : 'Putri';
+    return `<form class="panel-body placement-catalog-form placement-catalog-add-card" data-placement-gender="${gender}" autocomplete="off">
+      <h3>Tambah kelas dan kamar ${label.toLowerCase()}</h3>
       <div class="placement-catalog-entry-row"><label class="field"><span>Nama kelas/tingkatan baru</span><input name="className" maxlength="80" placeholder="Contoh: Isti'dad"></label><label class="field placement-order-field"><span>Urutan</span><input name="sortOrder" type="number" value="${knownClassLevels.length + 1}" min="0"></label><button class="button button-primary button-small" type="submit">Tambah kelas</button></div>
-      <div class="placement-catalog-entry-row"><label class="field"><span>Nama kamar baru</span><input name="roomName" maxlength="120" placeholder="Contoh: A1"></label><button class="button button-secondary button-small" type="button" data-add-room>Tambah kamar</button></div>
-    </form>` : '';
+      <div class="placement-catalog-entry-row"><label class="field"><span>Nama kamar baru</span><input name="roomName" maxlength="120" placeholder="Contoh: A1"></label><button class="button button-primary button-small" type="button" data-add-room>Tambah kamar</button></div>
+    </form>`;
+  }).join('')}</div>` : '';
   return `<section class="panel placement-catalog-panel"><div class="panel-header"><div><h2>Daftar kamar dan kelas pondok</h2><p>${canEditCatalog ? 'Pengaturan tetap untuk semua tahun ajaran. Perubahan berlaku setelah disimpan dan digunakan saat mengisi data santri.' : 'Ringkasan daftar kelas dan kamar (hanya dapat dilihat, tidak dapat diubah).'} </p></div></div>
     ${editForm}
     <div class="panel-body placement-catalog-tables">${genderTables}</div>
@@ -2819,21 +2822,18 @@ function bindPageActions() {
     educationTab = button.dataset.educationTab;
     render();
   }));
-  const catalogForm = document.getElementById('placement-catalog-form');
-  if (catalogForm) {
-    const genderSelect = catalogForm.querySelector('[name="gender"]');
-    if (genderSelect) genderSelect.addEventListener('change', () => { placementGender = genderSelect.value; });
+  document.querySelectorAll('.placement-catalog-form').forEach(catalogForm => {
     catalogForm.addEventListener('submit', async event => {
       event.preventDefault();
       const data = Object.fromEntries(new FormData(catalogForm).entries());
-      placementGender = data.gender;
+      const gender = catalogForm.dataset.placementGender;
       try {
         if (!data.className?.trim()) { window.alert('Isi nama kelas terlebih dahulu.'); return; }
-        await financeApi('/class-levels', { method: 'POST', body: { gender: data.gender, name: data.className, sortOrder: data.sortOrder } });
+        await financeApi('/class-levels', { method: 'POST', body: { gender, name: data.className, sortOrder: data.sortOrder } });
         await loadAppData();
       } catch (error) { window.alert(error.message); }
     });
-  }
+  });
   document.querySelectorAll('[data-remove-class-level]').forEach(button => button.addEventListener('click', async () => {
     if (!window.confirm('Hapus kelas ini dari daftar tetap? Penempatan santri yang sudah tercatat tidak diubah.')) return;
     try { await financeApi(`/class-levels/${encodeURIComponent(button.dataset.removeClassLevel)}`, { method: 'DELETE' }); await loadAppData(); }
@@ -2862,16 +2862,24 @@ function bindPageActions() {
     try { await financeApi(`/rooms/${encodeURIComponent(item.id)}`, { method: 'PATCH', body: { name: name.trim() } }); await loadAppData(); }
     catch (error) { window.alert(error.message); }
   }));
-  document.querySelectorAll('[data-add-room]').forEach(button => button.addEventListener('click', async () => {
-    const form = document.getElementById('placement-catalog-form');
-    const data = Object.fromEntries(new FormData(form).entries());
-    placementGender = data.gender;
-    if (!data.roomName?.trim()) { window.alert('Isi nama kamar terlebih dahulu.'); return; }
-    try {
-      await financeApi('/rooms', { method: 'POST', body: { gender: data.gender, name: data.roomName } });
+  document.querySelectorAll('[data-add-room]').forEach(button => {
+    const form = button.closest('.placement-catalog-form');
+    form.querySelector('[name="roomName"]').addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        button.click();
+      }
+    });
+    button.addEventListener('click', async () => {
+      const data = Object.fromEntries(new FormData(form).entries());
+      const gender = form.dataset.placementGender;
+      if (!data.roomName?.trim()) { window.alert('Isi nama kamar terlebih dahulu.'); return; }
+      try {
+      await financeApi('/rooms', { method: 'POST', body: { gender, name: data.roomName } });
       await loadAppData();
-    } catch (error) { window.alert(error.message); }
-  }));
+      } catch (error) { window.alert(error.message); }
+    });
+  });
   document.querySelectorAll('[data-toggle-exam-form]').forEach(button => button.addEventListener('click', () => {
     examFormOpen = !examFormOpen;
     render();
